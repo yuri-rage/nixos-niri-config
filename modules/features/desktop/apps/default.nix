@@ -3,14 +3,16 @@
 #  desktop applications, AppImage runtime support, and custom launcher entries
 #
 # provides:
-#   - system:  gimp-with-plugins, kdenlive, obsidian, vesktop, zen-browser, solidcraft,
+#   - system:  gimp-with-plugins, kdenlive, obsidian, vesktop, zen-browser, solidcraft, glareshield,
 #              programs.appimage (appimage-run + binfmt)
 #   - user:    custom desktop launcher entries, solidcraft self-integration opt-out
-#   - package: solidcraft (wrapped latest-release AppImage + solidcraft-cli)
+#   - package: solidcraft (wrapped latest-release AppImage + solidcraft-cli),
+#              glareshield (wrapped latest-release AppImage)
 #
 # required artifacts:
 #   - desktop-entries/ (custom desktop launchers)
 #   - inputs.solidcraft-appimage (flake input tracking the latest release)
+#   - inputs.glareshield-appimage (flake input tracking the latest release)
 
 { self, inputs, ... }:
 {
@@ -29,6 +31,7 @@
         vesktop
         inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
         self.packages.${pkgs.stdenv.hostPlatform.system}.solidcraft
+        self.packages.${pkgs.stdenv.hostPlatform.system}.glareshield
       ];
     };
 
@@ -93,6 +96,31 @@
             description = "Parametric 3D CAD (latest release AppImage)";
             homepage = "https://github.com/tangency-labs/solidcraft";
             mainProgram = "solidcraft";
+            platforms = [ "x86_64-linux" ];
+          };
+        };
+
+      packages.glareshield =
+        let
+          pname = "glareshield";
+          version = "latest";
+          src = inputs.glareshield-appimage;
+          contents = pkgs.appimageTools.extract { inherit pname version src; };
+        in
+        pkgs.appimageTools.wrapType2 {
+          inherit pname version src;
+
+          extraInstallCommands = ''
+            install -Dm444 ${contents}/glareshield.desktop $out/share/applications/glareshield.desktop
+            substituteInPlace $out/share/applications/glareshield.desktop \
+              --replace-quiet 'Exec=AppRun' 'Exec=glareshield'
+            cp -r ${contents}/usr/share/icons $out/share/
+          '';
+
+          meta = {
+            description = "MAVLink ground control station (latest release AppImage)";
+            homepage = "https://github.com/yuri-rage/mavlink-glareshield";
+            mainProgram = "glareshield";
             platforms = [ "x86_64-linux" ];
           };
         };

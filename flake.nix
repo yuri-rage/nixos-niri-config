@@ -12,8 +12,7 @@
     };
 
     noctalia = {
-      url = "github:noctalia-dev/noctalia";
-      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:noctalia-dev/noctalia/cachix";
     };
 
     zen-browser = {
@@ -34,6 +33,12 @@
     # latest SolidCraft release AppImage (re-pinned by `nix flake update`)
     solidcraft-appimage = {
       url = "file+https://github.com/tangency-labs/solidcraft/releases/latest/download/solidcraft-linux-x86_64.AppImage";
+      flake = false;
+    };
+
+    # latest Glareshield release AppImage (re-pinned by `nix flake update`)
+    glareshield-appimage = {
+      url = "file+https://github.com/yuri-rage/mavlink-glareshield/releases/latest/download/Glareshield-x86_64.AppImage";
       flake = false;
     };
   };
