@@ -3,8 +3,8 @@
 #  desktop applications, AppImage runtime support, and custom launcher entries
 #
 # provides:
-#   - system:  gimp-with-plugins, kdenlive, obsidian, vesktop, zen-browser, solidcraft, glareshield,
-#              programs.appimage (appimage-run + binfmt)
+#   - system:  gimp-with-plugins, kdenlive, obsidian, vesktop, xlights, zen-browser,
+#              solidcraft, glareshield, programs.appimage (appimage-run + binfmt)
 #   - user:    custom desktop launcher entries, solidcraft self-integration opt-out
 #   - package: solidcraft (wrapped latest-release AppImage + solidcraft-cli),
 #              glareshield (wrapped latest-release AppImage)
@@ -29,6 +29,7 @@
         kdePackages.kdenlive
         obsidian
         vesktop
+        xlights
         inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
         self.packages.${pkgs.stdenv.hostPlatform.system}.solidcraft
         self.packages.${pkgs.stdenv.hostPlatform.system}.glareshield
