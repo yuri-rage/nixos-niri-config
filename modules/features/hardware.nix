@@ -17,7 +17,7 @@
       environment.systemPackages = with pkgs; [
         clinfo
         pciutils
-        nvtopPackages.nvidia
+        nvtop
       ];
 
       # NVIDIA GPU & Graphics Acceleration
