@@ -3,7 +3,7 @@
 #  foundational system services, bootloader defaults, localization, and nix settings
 #
 # provides:
-#   - system: systemd-boot, zramSwap, nix flakes/gc, printing, avahi mDNS, and core packages
+#   - system: systemd-boot, zramSwap, nix flakes/gc, printing (+ Brother IPP queue), avahi mDNS, and core packages
 #
 # required artifacts:
 #   - (none)
@@ -54,6 +54,21 @@
           BrowseProtocols dnssd cups
           CreateIPPPrinterQueues All
         '';
+      };
+      # Brother laser on the IoT VLAN (fixed DHCP reservation in UniFi). Direct
+      # driverless IPP queue: mDNS discovery across VLANs is unreliable, so don't
+      # depend on the auto-created cups-browsed queue.
+      hardware.printers = {
+        ensurePrinters = [
+          {
+            name = "Brother_HL_L3280CDW";
+            description = "Brother HL-L3280CDW (10.69.20.188)";
+            location = "IoT network";
+            deviceUri = "ipp://10.69.20.188/ipp/print";
+            model = "everywhere";
+          }
+        ];
+        ensureDefaultPrinter = "Brother_HL_L3280CDW";
       };
       services.avahi = {
         enable = true;
