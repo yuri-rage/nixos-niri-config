@@ -3,7 +3,7 @@
 #  foundational system services, bootloader defaults, localization, and nix settings
 #
 # provides:
-#   - system: systemd-boot, zramSwap, nix flakes/gc, printing (+ Brother IPP queue), avahi mDNS, and core packages
+#   - system: systemd-boot, zramSwap, nix flakes/gc, journald size cap, printing (+ Brother IPP queue), avahi mDNS, and core packages
 #
 # required artifacts:
 #   - (none)
@@ -47,6 +47,8 @@
       programs.nix-ld.enable = true;
 
       # Essential System Services
+      # Cap the persistent journal (default is 10% of the filesystem)
+      services.journald.settings.Journal.SystemMaxUse = "1G";
       services.printing = {
         enable = true;
         browsedConf = ''
