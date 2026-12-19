@@ -162,6 +162,12 @@ window-rule {
     default-window-height { fixed 608; }
 }
 
+// Floating mpv video player (sized by mpv to the video's native resolution)
+window-rule {
+    match app-id=r#"^mpv$"#
+    open-floating true
+}
+
 // Floating qalc calculator
 window-rule {
     match app-id=r#"^wezterm\.calc$"#

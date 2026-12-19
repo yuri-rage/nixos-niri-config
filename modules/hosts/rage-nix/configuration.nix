@@ -94,6 +94,7 @@
         self.homeModules.dev
         self.homeModules.spotify-player
         self.homeModules.media-scripts
+        self.homeModules.media-apps
       ];
 
       programs.home-manager.enable = true;
