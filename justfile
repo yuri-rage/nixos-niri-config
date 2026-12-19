@@ -24,17 +24,17 @@ secrets:
 # Rebuild & switch system and home (NixOS system first, then Home Manager)
 switch host=host home_target=home_target: stage
     @echo "=== Activating NixOS System ({{ host }}) ==="
-    sudo nixos-rebuild switch --flake {{ nixcfg_dir }}#{{ host }}
+    nh os switch {{ nixcfg_dir }} -H {{ host }}
     @echo "=== Activating Home Manager ({{ home_target }}) ==="
-    home-manager switch --flake {{ nixcfg_dir }}#{{ home_target }}
+    nh home switch {{ nixcfg_dir }} -c {{ home_target }}
 
 # Rebuild & switch NixOS system
 switch-host host=host: stage
-    sudo nixos-rebuild switch --flake {{ nixcfg_dir }}#{{ host }}
+    nh os switch {{ nixcfg_dir }} -H {{ host }}
 
 # Rebuild & switch Home Manager
 switch-home host=host home_target=home_target: stage
-    home-manager switch --flake {{ nixcfg_dir }}#{{ home_target }}
+    nh home switch {{ nixcfg_dir }} -c {{ home_target }}
 
 # Dry-build system and home configurations
 build host=host home_target=home_target: stage
@@ -46,17 +46,11 @@ build host=host home_target=home_target: stage
 
 # Show package diff between current system/home and new build
 diff host=host home_target=home_target: stage
-    #!/usr/bin/env bash
-    set -euo pipefail
-    echo "=== Home Manager Closure Diff ({{ home_target }}) ==="
-    current_hm=$(readlink -f ~/.local/state/nix/profiles/home-manager 2>/dev/null || readlink -f /nix/var/nix/profiles/per-user/{{ user }}/home-manager || true)
-    new_hm=$(nix build {{ nixcfg_dir }}#homeConfigurations."{{ home_target }}".activationPackage --no-link --print-out-paths)
-    if [[ -n "$current_hm" && -n "$new_hm" ]]; then
-        nix store diff-closures "$current_hm" "$new_hm" || true
-    fi
-    echo ""
-    echo "=== NixOS System Closure Diff ({{ host }}) ==="
-    nixos-rebuild build --diff --no-link --flake {{ nixcfg_dir }}#{{ host }}
+    @echo "=== Home Manager Diff ({{ home_target }}) ==="
+    nh home build {{ nixcfg_dir }} -c {{ home_target }}
+    @echo ""
+    @echo "=== NixOS System Diff ({{ host }}) ==="
+    nh os build {{ nixcfg_dir }} -H {{ host }}
 
 # Validate flake outputs and syntax
 check: stage
@@ -82,18 +76,17 @@ history:
     @echo "=== Home Manager Generations ==="
     @home-manager generations
 
-# Clean old generations (keeps 7d, or pass custom e.g. '30d' / 'all')
-gc scope="7d":
+# Clean old generations of all profiles (keeps 10d + last 3, or pass e.g. '30d' / 'all')
+# --no-gcroots leaves direnv project environments and other gcroots alone
+gc scope="10d":
     #!/usr/bin/env bash
     set -euo pipefail
     if [[ "{{ scope }}" == "all" ]]; then
         echo "Purging all previous generations..."
-        nix-collect-garbage -d
-        sudo nix-collect-garbage -d
+        nh clean all --no-gcroots
     else
-        echo "Collecting garbage older than {{ scope }}..."
-        nix-collect-garbage --delete-older-than "{{ scope }}"
-        sudo nix-collect-garbage --delete-older-than "{{ scope }}"
+        echo "Collecting garbage older than {{ scope }} (keeping at least 3)..."
+        nh clean all --keep-since "{{ scope }}" --keep 3 --no-gcroots
     fi
     sudo /run/current-system/bin/switch-to-configuration boot
 

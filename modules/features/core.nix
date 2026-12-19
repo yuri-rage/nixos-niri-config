@@ -3,7 +3,7 @@
 #  foundational system services, bootloader defaults, localization, and nix settings
 #
 # provides:
-#   - system: systemd-boot, zramSwap, nix flakes/gc, journald size cap, printing (+ Brother IPP queue), avahi mDNS, and core packages
+#   - system: systemd-boot, zramSwap, nix flakes, nh (rebuilds + gc), journald size cap, printing (+ Brother IPP queue), avahi mDNS, and core packages
 #
 # required artifacts:
 #   - (none)
@@ -36,10 +36,17 @@
       ];
       nix.settings.auto-optimise-store = false;
       nix.optimise.automatic = true;
-      nix.gc = {
-        automatic = true;
-        dates = "weekly";
-        options = "--delete-older-than 10d";
+      # nh: rebuild/diff/clean helper (used by the justfile). Its clean timer
+      # replaces nix.gc and also covers per-user (Home Manager) profiles.
+      # --no-gcroots keeps direnv project environments and other gcroots.
+      programs.nh = {
+        enable = true;
+        flake = "/home/yuri/nixcfg";
+        clean = {
+          enable = true;
+          dates = "weekly";
+          extraArgs = "--keep-since 10d --keep 3 --no-gcroots";
+        };
       };
       nixpkgs.config.allowUnfree = true;
 
