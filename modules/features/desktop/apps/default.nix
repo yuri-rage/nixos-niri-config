@@ -4,15 +4,17 @@
 #
 # provides:
 #   - system:  gimp-with-plugins, kdenlive, obsidian, vesktop, xlights, zen-browser,
-#              solidcraft, glareshield, programs.appimage (appimage-run + binfmt)
+#              solidcraft, glareshield, strake, programs.appimage (appimage-run + binfmt)
 #   - user:    custom desktop launcher entries, solidcraft self-integration opt-out
 #   - package: solidcraft (wrapped latest-release AppImage + solidcraft-cli),
-#              glareshield (wrapped latest-release AppImage)
+#              glareshield (wrapped latest-release AppImage),
+#              strake (wrapped latest-release AppImage)
 #
 # required artifacts:
 #   - desktop-entries/ (custom desktop launchers)
 #   - inputs.solidcraft-appimage (flake input tracking the latest release)
 #   - inputs.glareshield-appimage (flake input tracking the latest release)
+#   - inputs.strake-appimage (flake input tracking the latest release)
 
 { self, inputs, ... }:
 {
@@ -33,6 +35,7 @@
         inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
         self.packages.${pkgs.stdenv.hostPlatform.system}.solidcraft
         self.packages.${pkgs.stdenv.hostPlatform.system}.glareshield
+        self.packages.${pkgs.stdenv.hostPlatform.system}.strake
       ];
     };
 
@@ -122,6 +125,31 @@
             description = "MAVLink ground control station (latest release AppImage)";
             homepage = "https://github.com/yuri-rage/mavlink-glareshield";
             mainProgram = "glareshield";
+            platforms = [ "x86_64-linux" ];
+          };
+        };
+
+      packages.strake =
+        let
+          pname = "strake";
+          version = "latest";
+          src = inputs.strake-appimage;
+          contents = pkgs.appimageTools.extract { inherit pname version src; };
+        in
+        pkgs.appimageTools.wrapType2 {
+          inherit pname version src;
+
+          extraInstallCommands = ''
+            install -Dm444 ${contents}/strake.desktop $out/share/applications/strake.desktop
+            substituteInPlace $out/share/applications/strake.desktop \
+              --replace-quiet 'Exec=AppRun' 'Exec=strake'
+            cp -r ${contents}/usr/share/icons $out/share/
+          '';
+
+          meta = {
+            description = "ArduPilot log viewer (latest release AppImage)";
+            homepage = "https://github.com/yuri-rage/strake";
+            mainProgram = "strake";
             platforms = [ "x86_64-linux" ];
           };
         };

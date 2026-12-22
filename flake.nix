@@ -41,6 +41,12 @@
       url = "file+https://github.com/yuri-rage/mavlink-glareshield/releases/latest/download/Glareshield-x86_64.AppImage";
       flake = false;
     };
+
+    # latest Strake release AppImage (re-pinned by `nix flake update`)
+    strake-appimage = {
+      url = "file+https://github.com/yuri-rage/strake/releases/latest/download/Strake-x86_64.AppImage";
+      flake = false;
+    };
   };
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
