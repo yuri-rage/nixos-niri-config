@@ -53,11 +53,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797895189,
-        "narHash": "sha256-2V/4Rjnoj03zHPd8u4Y1iREXmCli9cF/SktcbP6Ge4I=",
+        "lastModified": 1797947730,
+        "narHash": "sha256-k43TF/UcOVGea9bDjoanhevvhwjc2xe+JACCdN8cMys=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "85679df5b9599b65f9585b2cd0a763839bc3b5e5",
+        "rev": "2bceff1495c3d01fd16f646361c7916b4c1a577c",
         "type": "github"
       },
       "original": {
@@ -183,7 +183,7 @@
     "solidcraft-appimage": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-mELD1qyygltuL/9SMm12gz3U5zWr3M8lkNFu7pwtyZI=",
+        "narHash": "sha256-uQO8rCRSoiXdA0BwO5LMG9aDfCnQ+rMdv0cVAKJQU5s=",
         "type": "file",
         "url": "https://github.com/tangency-labs/solidcraft/releases/latest/download/solidcraft-linux-x86_64.AppImage"
       },
@@ -215,7 +215,7 @@
     "strake-appimage": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-EgyWuhEvaqYws3QFZZCbAymudEBTf/pKMRYPUlzTuo8=",
+        "narHash": "sha256-yLFusQjICjUXTmoR4bqh1xygN45Xb0cKjvJm4OBPgDs=",
         "type": "file",
         "url": "https://github.com/yuri-rage/strake/releases/latest/download/Strake-x86_64.AppImage"
       },
