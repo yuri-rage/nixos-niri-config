@@ -53,11 +53,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797947730,
-        "narHash": "sha256-k43TF/UcOVGea9bDjoanhevvhwjc2xe+JACCdN8cMys=",
+        "lastModified": 1798047849,
+        "narHash": "sha256-2i31FPtlkkKcV4AMkHLDzn9FttfS43mB614vQ1CWMcY=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "2bceff1495c3d01fd16f646361c7916b4c1a577c",
+        "rev": "ed41c13dd52700787c21d860c1a916e142d2bd44",
         "type": "github"
       },
       "original": {
@@ -151,11 +151,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1797880384,
-        "narHash": "sha256-tZXP8XZSMiMuZqwcfOG624w2TnzwPvjw+XQy3TlAx2c=",
+        "lastModified": 1798055841,
+        "narHash": "sha256-c+3yjhxg5x+2JQBXE4Iz2HrZV2U8PI1Nuhxj9/R/6bI=",
         "owner": "noctalia-dev",
         "repo": "noctalia",
-        "rev": "454e206ebf0303e69e9ad491cd95cf00dbd01055",
+        "rev": "aced0db29aff5f6c9f6e85b68bce336e786ffbc9",
         "type": "github"
       },
       "original": {
@@ -183,7 +183,7 @@
     "solidcraft-appimage": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-uQO8rCRSoiXdA0BwO5LMG9aDfCnQ+rMdv0cVAKJQU5s=",
+        "narHash": "sha256-9k1iU8SS+CzE3kmPHfLb6sUGQW5d3VtUOPMywVh4Q4s=",
         "type": "file",
         "url": "https://github.com/tangency-labs/solidcraft/releases/latest/download/solidcraft-linux-x86_64.AppImage"
       },
@@ -215,7 +215,7 @@
     "strake-appimage": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-yLFusQjICjUXTmoR4bqh1xygN45Xb0cKjvJm4OBPgDs=",
+        "narHash": "sha256-8Kr+zjSdr+zkAk+BZB0RonBqDHEl6u/OAbktr8sPiP0=",
         "type": "file",
         "url": "https://github.com/yuri-rage/strake/releases/latest/download/Strake-x86_64.AppImage"
       },
