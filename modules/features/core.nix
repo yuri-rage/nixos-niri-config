@@ -50,6 +50,9 @@
       };
       nixpkgs.config.allowUnfree = true;
 
+      # Skip installing /share/doc outputs (man pages stay enabled; avoids upstream Sphinx doc build failures like python3-doc)
+      documentation.doc.enable = false;
+
       # Dynamic Linker stub for precompiled Linux binaries (Zed language servers, Mason, etc.)
       programs.nix-ld.enable = true;
 

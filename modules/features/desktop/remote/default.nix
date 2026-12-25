@@ -25,7 +25,8 @@
 
       # Proton VPN & RustDesk desktop clients
       environment.systemPackages = with pkgs; [
-        proton-vpn
+        # Upstream nixpkgs bug: pname "proton-vpn" doesn't match wheel metadata "proton-vpn-gtk-app"
+        (proton-vpn.overridePythonAttrs { dontCheckPythonMetadata = true; })
         rustdesk-flutter
       ];
     };
