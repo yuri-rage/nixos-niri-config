@@ -25,6 +25,12 @@
       # QEMU Guest Agent for Proxmox VE
       services.qemuGuest.enable = true;
 
+      # Periodic TRIM to reclaim freed blocks on Proxmox local-lvm thin pool
+      services.fstrim.enable = true;
+
+      # Clear /tmp on reboot while keeping it on disk for large jobs
+      boot.tmp.cleanOnBoot = true;
+
       # Use latest kernel and SCSI Generic module for optical drives / MakeMKV
       boot.kernelPackages = pkgs.linuxPackages_latest;
       boot.kernelModules = [
