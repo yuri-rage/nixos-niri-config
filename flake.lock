@@ -151,11 +151,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1798370897,
-        "narHash": "sha256-JXM0ILeGxGYvsKJq0BWAog8u10eqSdiAPlAJWL3Ufx0=",
+        "lastModified": 1798462309,
+        "narHash": "sha256-HdhyYSxLeT6eNTXZYVec0yK1mMUg0WnhlzJ4uCCqTj8=",
         "owner": "noctalia-dev",
         "repo": "noctalia",
-        "rev": "d928fbf17a70f2def86da95146f9731d171cb68a",
+        "rev": "1da7c408fbd34a815b65dc43bbe3d7e399c6338e",
         "type": "github"
       },
       "original": {
@@ -183,7 +183,7 @@
     "solidcraft-appimage": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-eW2s+ZzR6poyWoSAQJ4c5ROjRz/QI6hSe9iv3uG6wXU=",
+        "narHash": "sha256-Ip8E8WK+5KJ43t/f+DGmG/vpOyN7lV5r9m6VYhExpsw=",
         "type": "file",
         "url": "https://github.com/tangency-labs/solidcraft/releases/latest/download/solidcraft-linux-x86_64.AppImage"
       },
