@@ -104,7 +104,7 @@ widget_order = [ "lockscreen-login-box@HDMI-A-1", "lockscreen-login-box@Virtual-
         show_weather = true
 
 [plugins]
-enabled = [ "cleboost/zed-provider", "local/spotify" ]
+enabled = [ "cleboost/zed-provider", "local/spotify", "weinguyen/shell-command" ]
 
     [[plugins.source]]
     kind = "git"

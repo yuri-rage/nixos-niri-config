@@ -190,6 +190,7 @@ binds {
     Mod+Shift+T hotkey-overlay-title="Terminal (standalone): wezterm" { spawn "wezterm" "start" "--always-new-process"; }
     Mod+S hotkey-overlay-title="Open Scratchpad Terminal: wezterm" { spawn "wezterm" "--config" "enable_tab_bar=false" "start" "--class" "wezterm.floating" "--workspace" "floating"; }
     Mod+D hotkey-overlay-title="Run an Application: noctalia" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
+    Mod+R hotkey-overlay-title="Run a Command in the Background: noctalia" { spawn "noctalia" "msg" "panel-toggle" "launcher" "/shb "; }
     Mod+B hotkey-overlay-title="Browse the Web: zen" { spawn "zen"; }
     Mod+M hotkey-overlay-title="Play Music: spotify_player" { spawn "wezterm" "--config" "enable_tab_bar=false" "start" "--class" "wezterm.spotify" "--workspace" "spotify" "spotify_player"; }
     Mod+P hotkey-overlay-title="Play/Pause Music: spotify_player" { spawn "spotify_player" "playback" "play-pause"; }
@@ -308,9 +309,6 @@ binds {
     Mod+Period       { expel-window-from-column; }
 
     // Sizing, Presets & Fullscreen
-    Mod+R       { switch-preset-column-width; }
-    Mod+Shift+R { switch-preset-window-height; }
-    Mod+Ctrl+R  { reset-window-height; }
     Mod+F       { maximize-column; }
     Mod+Shift+F { fullscreen-window; }
     Mod+Ctrl+F  { expand-column-to-available-width; }
