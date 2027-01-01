@@ -3,8 +3,8 @@
 #  desktop shell, application launcher, and bar integration
 #
 # provides:
-#   - system: inputs.noctalia package
-#   - user:   programs.noctalia with settings.toml, spotify plugin, and wallpapers
+#   - system: noctalia binary cache
+#   - user:   programs.noctalia (package) with settings.toml, spotify plugin, and wallpapers
 #
 # required artifacts:
 #   - settings.toml
@@ -14,7 +14,7 @@
 { self, inputs, ... }:
 {
   flake.nixosModules.noctalia =
-    { pkgs, ... }:
+    { ... }:
     {
       nix.settings = {
         extra-substituters = [ "https://noctalia.cachix.org" ];
@@ -22,10 +22,6 @@
           "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
         ];
       };
-
-      environment.systemPackages = [
-        inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
-      ];
     };
 
   flake.homeModules.noctalia =

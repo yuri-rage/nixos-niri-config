@@ -3,7 +3,7 @@
 #  aggregates all development modules with direct system developer tooling (antigravity-cli, python3)
 #
 # provides:
-#   - system: zed, docker, direnv, typst, rust, ardupilot, antigravity CLI, python3, cloc
+#   - system: zed, docker, typst, rust, ardupilot, antigravity CLI, python3, cloc
 #   - user:   zed, language-servers, direnv, git, nixcfg-tooling, proxmox-remote, ardupilot
 #
 # required artifacts:
@@ -15,7 +15,6 @@
     { pkgs, ... }:
     {
       imports = with self.nixosModules; [
-        direnv
         docker
         zed
         typst

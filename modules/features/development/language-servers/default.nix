@@ -3,7 +3,7 @@
 #  standalone collection of Language Server Protocol (LSP) binaries
 #
 # provides:
-#   - user: clangd, dockerfile-ls, nil, harper, lua-ls, basedpyright, python3, ruff, nixd, ts_ls, vscode-langservers-extracted
+#   - user: clangd, dockerfile-ls, nil, harper, lua-ls, basedpyright, ruff, nixd, ts_ls, vscode-langservers-extracted
 #
 # required artifacts:
 #   - (none)
@@ -20,8 +20,7 @@
         nil
         harper # spellcheck
         lua-language-server
-        basedpyright # Enhanced Python type checker & LSP
-        python3 # Required by basedpyright for stdlib and environment type analysis
+        basedpyright # Enhanced Python type checker & LSP (uses the system python3 from nixosModules.dev)
         ruff # Fast Python linter & code formatter
         nixd
         typescript-language-server # ts_ls

@@ -21,7 +21,6 @@
         trash-cli
 
         # additional utils
-        fastfetch
         curl
         psmisc
         wget

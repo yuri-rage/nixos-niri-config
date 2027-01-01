@@ -61,15 +61,12 @@
       services.journald.settings.Journal.SystemMaxUse = "1G";
       services.printing = {
         enable = true;
-        browsedConf = ''
-          BrowseRemoteProtocols dnssd cups
-          BrowseProtocols dnssd cups
-          CreateIPPPrinterQueues All
-        '';
+        # the printer is declared below; cups-browsed would add a duplicate queue for it
+        browsed.enable = false;
       };
       # Brother laser on the IoT VLAN (fixed DHCP reservation in UniFi). Direct
       # driverless IPP queue: mDNS discovery across VLANs is unreliable, so don't
-      # depend on the auto-created cups-browsed queue.
+      # depend on auto-created queues.
       hardware.printers = {
         ensurePrinters = [
           {
