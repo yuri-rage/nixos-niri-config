@@ -23,6 +23,14 @@
       imports = [ self.homeModules.common ];
       xdg.configFile."zed/settings.json".source = link "modules/features/development/zed/settings.json";
 
+      programs.git.settings = {
+        diff.tool = "zed";
+        difftool = {
+          prompt = false;
+          zed.cmd = ''zeditor --wait --diff "$LOCAL" "$REMOTE"'';
+        };
+      };
+
       xdg.configFile."mimeapps.list".force = true;
       xdg.mimeApps = {
         enable = true;
