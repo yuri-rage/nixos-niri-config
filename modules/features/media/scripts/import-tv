@@ -25,6 +25,7 @@ import re
 import subprocess
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -58,6 +59,7 @@ class CLIArguments(argparse.Namespace):
     api_key: str | None = None
     dry_run: bool = False
     force: bool = False
+    overwrite: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -130,8 +132,11 @@ def format_duration(seconds: float) -> str:
     return f"{m:02d}m {s:02d}s"
 
 
-def move_with_progress_bar(src: Path, dst: Path) -> None:
+def move_with_progress_bar(src: Path, dst: Path, overwrite: bool = False) -> None:
     """Relocates file: instantaneous atomic rename on the same filesystem, or live buffered stream across filesystems."""
+    if dst.exists() and not overwrite:
+        raise FileExistsError(f"Destination already exists: {dst}")
+
     # Check if src and dst reside on the same filesystem (e.g. both on /mnt/media)
     try:
         if src.stat().st_dev == dst.parent.stat().st_dev:
@@ -141,6 +146,8 @@ def move_with_progress_bar(src: Path, dst: Path) -> None:
     except OSError:
         pass
 
+    # Copy to a temporary name so an interrupted transfer never looks like a finished file
+    partial: Path = dst.with_name(f"{dst.name}.partial")
     total_size: int = src.stat().st_size
     copied_bytes: int = 0
     start_time: float = time.monotonic()
@@ -148,39 +155,48 @@ def move_with_progress_bar(src: Path, dst: Path) -> None:
 
     print(f"\nTransferring: {src.name} -> {dst.name} ({BOLD}{format_bytes(float(total_size))}{RESET})")
 
-    with src.open("rb") as fsrc, dst.open("wb") as fdst:
-        while True:
-            chunk: bytes = fsrc.read(BUFFER_CHUNK_SIZE)
-            if not chunk:
-                break
-            _ = fdst.write(chunk)
-            copied_bytes += len(chunk)
+    try:
+        with src.open("rb") as fsrc, partial.open("wb") as fdst:
+            while True:
+                chunk: bytes = fsrc.read(BUFFER_CHUNK_SIZE)
+                if not chunk:
+                    break
+                _ = fdst.write(chunk)
+                copied_bytes += len(chunk)
 
-            now: float = time.monotonic()
-            if now - last_update_time >= 0.1 or copied_bytes == total_size:
-                last_update_time = now
-                elapsed: float = max(now - start_time, 0.001)
-                speed: float = copied_bytes / elapsed
-                percent: float = (copied_bytes / total_size) * 100.0 if total_size > 0 else 100.0
-                eta: float = (total_size - copied_bytes) / speed if speed > 0 else 0.0
+                now: float = time.monotonic()
+                if now - last_update_time >= 0.1 or copied_bytes == total_size:
+                    last_update_time = now
+                    elapsed: float = max(now - start_time, 0.001)
+                    speed: float = copied_bytes / elapsed
+                    percent: float = (copied_bytes / total_size) * 100.0 if total_size > 0 else 100.0
+                    eta: float = (total_size - copied_bytes) / speed if speed > 0 else 0.0
 
-                bar_width: int = 28
-                filled: int = int((copied_bytes / total_size) * bar_width) if total_size > 0 else bar_width
-                bar_str: str = "█" * filled + "░" * (bar_width - filled)
+                    bar_width: int = 28
+                    filled: int = int((copied_bytes / total_size) * bar_width) if total_size > 0 else bar_width
+                    bar_str: str = "█" * filled + "░" * (bar_width - filled)
 
-                status_line: str = (
-                    f"\r  [{CYAN}{bar_str}{RESET}] {BOLD}{percent:5.1f}%{RESET} "
-                    f"({format_bytes(float(copied_bytes))} / {format_bytes(float(total_size))}) • "
-                    f"{YELLOW}{format_bytes(speed)}/s{RESET} • ETA: {format_duration(eta)}   "
-                )
-                _ = sys.stdout.write(status_line)
-                _ = sys.stdout.flush()
+                    status_line: str = (
+                        f"\r  [{CYAN}{bar_str}{RESET}] {BOLD}{percent:5.1f}%{RESET} "
+                        f"({format_bytes(float(copied_bytes))} / {format_bytes(float(total_size))}) • "
+                        f"{YELLOW}{format_bytes(speed)}/s{RESET} • ETA: {format_duration(eta)}   "
+                    )
+                    _ = sys.stdout.write(status_line)
+                    _ = sys.stdout.flush()
 
-    print()
+            fdst.flush()
+            os.fsync(fdst.fileno())
 
-    # Integrity verification before deleting source
-    if dst.stat().st_size != total_size:
-        raise OSError(f"Transfer size mismatch: expected {total_size}, wrote {dst.stat().st_size}")
+        print()
+
+        # Integrity verification before deleting source
+        if partial.stat().st_size != total_size:
+            raise OSError(f"Transfer size mismatch: expected {total_size}, wrote {partial.stat().st_size}")
+
+        _ = partial.replace(dst)
+    except BaseException:
+        partial.unlink(missing_ok=True)
+        raise
 
     src.unlink()
 
@@ -477,6 +493,21 @@ def infer_series_info(filename: str) -> tuple[str, str | None, int | None, int |
     return (clean, year, season, episode)
 
 
+def normalize_title(title: str) -> str:
+    """Reduces a title to lowercase letters and digits so punctuation and accents don't affect comparison."""
+    decomposed: str = unicodedata.normalize("NFKD", title.casefold().replace("&", "and"))
+    return "".join(c for c in decomposed if c.isalnum()) or title.casefold()
+
+
+def find_exact_match(matches: list[SeriesMetadata], title: str, year: str | None) -> SeriesMetadata | None:
+    """Returns the first result whose title, and year when given, equal the requested ones."""
+    wanted: str = normalize_title(title)
+    for match in matches:
+        if normalize_title(match.title) == wanted and (not year or match.year[:4] == year):
+            return match
+    return None
+
+
 def prompt_series_selection(matches: list[SeriesMetadata]) -> SeriesMetadata:
     """Renders interactive choice menu when multiple TV series results are found."""
     print(f"\n{CYAN}Found {len(matches)} potential matches:{RESET}")
@@ -525,7 +556,8 @@ Examples:
     )
     _ = parser.add_argument("-k", "--api-key", type=str, help="Optional TMDb API key override")
     _ = parser.add_argument("-n", "--dry-run", action="store_true", help="Simulate operation without moving files")
-    _ = parser.add_argument("-f", "--force", action="store_true", help="Bypass interactive confirmation prompt")
+    _ = parser.add_argument("-f", "--force", action="store_true", help="Skip selection and confirmation prompts; stops if no result matches the title and year")
+    _ = parser.add_argument("--overwrite", action="store_true", help="Replace files that already exist in the library")
     return parser
 
 
@@ -632,7 +664,19 @@ def main() -> None:
             id_type="custom",
             external_id=None,
         )
-    elif len(matches) == 1 or args.force:
+    elif args.force:
+        # no prompt to catch a wrong guess, so only accept a result that matches the request
+        exact_match: SeriesMetadata | None = find_exact_match(matches, title, year)
+        if exact_match is None:
+            wanted: str = f"{title} ({year})" if year else title
+            print(f"{RED}[ERROR] No result matches '{wanted}'. Nothing was moved.{RESET}")
+            print("   Closest results:")
+            for candidate in matches[:5]:
+                print(f"   - {candidate.title} ({candidate.year})")
+            print("   Correct --title/--year, or run without --force to choose one.")
+            sys.exit(1)
+        selected_series = exact_match
+    elif len(matches) == 1:
         selected_series = matches[0]
     else:
         selected_series = prompt_series_selection(matches)
@@ -661,6 +705,14 @@ def main() -> None:
 
     print(f"{BOLD}{CYAN}------------------------------------------------------------{RESET}")
 
+    conflicts: list[Path] = [p for p in (t.get_destination_path(media_root) for t in tasks) if p.exists()]
+    if conflicts and not args.overwrite:
+        print(f"{RED}[ERROR] {len(conflicts)} destination file(s) already exist. Nothing was moved.{RESET}")
+        for conflict in conflicts:
+            print(f"   {conflict}")
+        print("   Check the season and episode numbers, or use --overwrite to replace them.")
+        sys.exit(1)
+
     if args.dry_run:
         print(f"\n{YELLOW}[Dry-Run Mode] No files were moved.{RESET}")
         sys.exit(0)
@@ -675,7 +727,7 @@ def main() -> None:
     for task in tasks:
         dest_p = task.get_destination_path(media_root)
         dest_p.parent.mkdir(parents=True, exist_ok=True)
-        move_with_progress_bar(task.source_path, dest_p)
+        move_with_progress_bar(task.source_path, dest_p, args.overwrite)
         sanitize_subtitle_flags(dest_p)
 
     print(f"\n{GREEN}[OK] Successfully imported {len(tasks)} episode(s) to TV library!{RESET}")

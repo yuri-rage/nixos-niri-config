@@ -36,7 +36,7 @@ switch-host host=host: stage
 switch-home host=host home_target=home_target: stage
     nh home switch {{ nixcfg_dir }} -c {{ home_target }}
 
-# Dry-build system and home configurations
+# Build system and home configurations without activating
 build host=host home_target=home_target: stage
     @echo "Building Home Manager for {{ home_target }}..."
     home-manager build --no-out-link --flake {{ nixcfg_dir }}#{{ home_target }}

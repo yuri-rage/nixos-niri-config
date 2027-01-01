@@ -74,7 +74,6 @@ layout {
     }
 }
 
-spawn-at-startup "xwayland-satellite" ":0"
 spawn-at-startup "noctalia"
 spawn-at-startup "protonvpn-app" "--start-minimized"
 

@@ -6,7 +6,7 @@
 #   - user: programs.bash with extract(), whatsmyip(), fastfetch banner, and directory history
 #
 # required artifacts:
-#   - initExtra.sh
+#   - init-extra.sh
 
 { self, ... }:
 {

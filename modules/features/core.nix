@@ -91,6 +91,9 @@
         enable = true;
         settings = {
           PermitRootLogin = "no";
+          # keys only: wheel has passwordless sudo, so a guessed password would mean root
+          PasswordAuthentication = false;
+          KbdInteractiveAuthentication = false;
         };
       };
 

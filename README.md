@@ -83,7 +83,7 @@ nixcfg/
 │   │   │   ├── spotify-player/       # Terminal Spotify client daemon & MPRIS bridge
 │   │   │   └── storage/              # Configurable NFS/SMB automounts & XDG directory bindings
 │   │   └── shell/                    # Interactive terminal environment
-│   │       ├── bash/                 # Bash shell configuration & initExtra.sh hooks
+│   │       ├── bash/                 # Bash shell configuration & init-extra.sh hooks
 │   │       ├── bat/                  # Syntax-highlighting cat clone (bat) & 'cat' alias
 │   │       ├── btop/                 # System resource monitor with custom themes
 │   │       ├── fastfetch/            # System fetch tool with Starman art & Pkgs snapshot age
@@ -112,16 +112,16 @@ All system operations are unified under **`just`** with a global alias **`j`** a
 | Command | Shorthand | Description |
 | :--- | :--- | :--- |
 | `just switch` | `j switch` | Build and activate both Home Manager and NixOS system configurations |
-| `just switch-host` | `j switch-host` | Rebuild and activate NixOS system only (`sudo nixos-rebuild switch`) |
-| `just switch-home` | `j switch-home` | Rebuild and activate Home Manager only (`home-manager switch`) |
+| `just switch-host` | `j switch-host` | Rebuild and activate NixOS system only (`nh os switch`) |
+| `just switch-home` | `j switch-home` | Rebuild and activate Home Manager only (`nh home switch`) |
 | `just diff` | `j diff` | Show package & closure differences against current system and home |
 | `just fmt` | `j fmt` | Format all Nix files using official `nixfmt-tree` standard |
 | `just history` | `j history` | List active and past NixOS system and Home Manager generations |
-| `just build` | `j build` | Dry-build both configurations to verify syntax without activating |
+| `just build` | `j build` | Build both configurations without activating |
 | `just check` | `j check` | Run `nix flake check` validation |
 | `just update` | `j update` | Update all flake inputs (or specific input: `j update zen-browser`) |
 | `just update-switch` | `j update-switch` | Update inputs and immediately switch system and home in one command |
-| `just gc [scope]` | `j gc` / `j gc all` | Collect garbage (keeps 7d by default; pass `all` to purge all past generations) |
+| `just gc [scope]` | `j gc` / `j gc all` | Collect garbage (keeps 10d and at least 3 generations by default; pass `all` to purge all past generations) |
 | `just optimise` | `j optimise` | Deduplicate Nix store hardlinks (`nix store optimise`) |
 | `just search <pkg>` | `j search niri` | Search packages on search.nixos.org in browser |
 | `just search-options <opt>` | `j search-options niri` | Search NixOS options on search.nixos.org in browser |
@@ -191,5 +191,5 @@ sops updatekeys secrets/secrets.yaml
 
 ## Media Ingest Tools
 
-* `import-movie <file>`: Interactive Jellyfin movie importer with live progress, metadata fetching, and automatic NFS organization.
-* `import-tv [options] <files...>`: TV show and season batch organizer with TVDB metadata renaming.
+* `import-movie <file>`: Interactive Jellyfin movie importer with live progress, metadata fetching, and automatic NFS organization. Refuses to replace existing files unless given `--overwrite`. `--force` skips prompts, but stops if no result matches the title and year.
+* `import-tv [options] <files...>`: TV show and season batch organizer with TVDB metadata renaming. Same `--overwrite` and `--force` rules.

@@ -61,9 +61,8 @@
                 "x-systemd.device-timeout=5s"
                 "x-systemd.mount-timeout=5s"
                 "nfsvers=4.2"
-                "soft"
-                "timeo=14"
-                "intr"
+                # retry through server stalls instead of returning I/O errors mid-write
+                "hard"
               ];
             };
           })
